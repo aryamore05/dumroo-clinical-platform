@@ -1,0 +1,10 @@
+node_modules/
+data/
+*.zip
+*.duckdb
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
