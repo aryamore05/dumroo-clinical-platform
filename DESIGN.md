@@ -1,25 +1,41 @@
-# Mini Clinical Data Platform: design and limitations
+# Mini Clinical Data Platform
 
-## Architecture
+## Design
+Node.js, DuckDB and Express. One command (`node src/pipeline.mjs <data-folder>`) loads four CSVs, cleans them, writes a pseudonymized database, runs the research query and validates it. The raw database made by the run is deleted after success.
 
-The Node.js ES-module pipeline uses DuckDB to read four same-layout CSV files. It validates date prefixes, missing values, duplicate excess, and patient-key references before publishing an ingestion database. It then creates a separate sanitized projection with the shared keyed HMAC pseudonym for `patients.Id` and every child `PATIENT` key. The fixed research SQL runs against that projection; a separate validator checks count reconciliation and distinct qualifying patients. The Express API exposes health, the fixed research summary, and validated aggregate count routes for diagnosis, lab results, and normalized medication ingredients.
+**Result:** 215 eligible adults with type 2 diabetes; **66** had an HbA1c above 5.7% on a later day than their first metformin date. A separate validator returns the same counts.
 
-The one-command runner keeps its raw database in a unique run directory only while the pipeline runs. After query and validation succeed, it removes that run-owned raw database and its database sidecars. It retains the sanitized database and aggregate-only ingestion audit report. A failed stage removes recognized artifacts owned by that run; unknown files are left untouched. Cleanup failure is a pipeline failure, and the output directory is retained for manual review. An older raw database created by a separate manual ingestion command is not owned or removed by the runner. Existing sanitized files are not rewritten; older outputs made before identifier-surrogate support keep their former omission-only schema.
+## Data rules and results
+- Dates are stored as written, with no timezone shift.
+- Exact duplicates are removed (1,249 observation rows).
+- Impossible dates, missing patient keys and unknown patients are excluded and counted by reason. The shared dataset had none.
+- Blank optional fields are kept and counted.
+- Medication rows mapped to generic names: 319,351 of 371,210 (86%).
+- Lab rows: 144,325 canonical, 12,773 converted, 14,640 incompatible, 1,255,591 unmapped, 51,831 without a unit.
 
-## Data quality and normalization
+## Privacy
+Patient IDs and other identifiers are replaced with keyed HMAC tokens or omitted if unused. Birth date stays in the local database to calculate age. The API needs a token, returns counts only and suppresses counts under 10.
 
-Configured dates are kept as text, validated by their written ISO calendar-date prefix, and stored as `DATE` without timezone shifts. Exact duplicates are removed from parsed source text across every original column before normalization; a single identical payload remains. Clinically similar rows, and rows that become equal only after normalization, remain separate. Invalid nonempty dates, missing required patient keys, and child references absent from the accepted patients table are excluded row by row. Patient-reference comparisons do not trim nonblank keys. Missing optional fields are counted and retained. No physical row number is recorded because a reliable stable source-row reference is unavailable. Missing required columns, strict parsing failures, and failures that prevent trustworthy row processing stop the file and do not claim exact rejected-row counts.
+**Overlapping queries:** two allowed counts can be subtracted to reveal a small group. I would add per-user query budgets and history, refuse queries that differ by fewer than 10 patients, and round counts. This is not built.
 
-The aggregate audit records source rows, duplicate removals, row rejections by reason, and accepted rows. For each table, these counts reconcile exactly; descriptive missing-field and normalization counts are kept separate because they can overlap. The pipeline validates the reconciliation before pseudonymization. The transaction and atomic publication safeguards remain in place, so a file-level failure cannot publish a partial database or sanitized output.
+## Bad inputs tested
+Impossible date, unknown patient, HbA1c in the wrong unit, and a count below 10. The test suite has 51 passing tests.
 
-Medication normalization uses a conservative, case-insensitive whole-phrase allowlist of explicit generic ingredient names, including metformin; it does not infer from codes or brands and remains incomplete outside the allowlist. The audit reports mapped/unmapped counts. Observation source values and units remain unchanged, with separate canonical fields. Code-specific rules convert `10834-0` globulin from `g/L` to `g/dL` (divide by 10); accept `g/dL` for `10834-0`, `1751-7`, `2885-2`, `718-7`, and `786-4`; map `[iU]/L` to `U/L` without value changes only for enzyme codes `1742-6`, `1920-8`, and `6768-6`; and accept indexed eGFR `33914-3` at `mL/min/{1.73_m2}`. Absolute `mL/min` is incompatible and is not converted to an indexed rate. HbA1c `4548-4` remains `%` only. Other code/unit pairs remain unmapped, and audit statuses distinguish canonical, converted, incompatible, unmapped, missing, and failed conversion rows.
+## Extra features
+Rate limiting and access logging for the API, to limit and trace repeated querying.
 
-## Privacy and disclosure risk
+## Limits and what was left out
+- Drug-name and lab-unit coverage is incomplete. No full RxNorm or unit catalogue was used.
+- Lab counts filter on original units and values, not converted ones.
+- The audit has counts, not source row numbers.
+- No date shifting (bonus) or web interface, to focus on correctness.
 
-The patient key uses its existing HMAC-SHA-256 algorithm and namespace with a local environment key. Patient IDs and child patient keys remain unchanged by this pass. Names, address/location fields, government IDs, encounter keys, and payer keys are represented in the sanitized projection by domain-separated keyed HMAC tokens; the encounter domain is shared across child tables. Ingestion reads these identifier fields as text to preserve values such as leading zeros. Blank and null values stay missing, and no source-to-surrogate map is saved. Other unused demographics and financial fields remain omitted. `BIRTHDATE` is a sensitive clinical field needed to calculate age at first metformin, not an ordinary identifier; it remains in the local sanitized database. Keep that file local and access controlled. No patient rows, source identifiers, or HMAC key are returned by the API or written to the aggregate audit report. Tests use synthetic marker values to check deterministic replacements, domain separation, cross-table consistency, and absence of markers from sanitized output, audit output, logs, and API responses.
+## AI log
+Used Claude, ChatGPT and Codex for planning, code, tests and review.
 
-Suppressing each count below 10 is not sufficient against repeated overlapping queries: two allowed totals can sometimes be subtracted to infer a small group's result. The API requires a bearer token from `DUMROO_API_TOKEN`, limits an authenticated socket peer to 30 requests per 60 seconds in process memory, and audits only a timestamp and fixed outcome category. The summary uses one fixed query; the other aggregate routes accept validated inputs and do not have a query-history overlap detector. The limiter resets on restart, is not shared across processes, and may group clients behind a proxy. Durable/distributed limits, per-user identity/access review, deployment proxy policy, and protections against every overlapping-query inference attack are not implemented.
-
-## Validation and limitations
-
-Synthetic tests cover all seven configured date columns, malformed and blank dates, missing keys, orphans in every child table, exact duplicate removal, rows that normalize to equal dates but are not source duplicates, audit reconciliation, unit conversion/incompatibility, wrong-unit HbA1c, privacy markers, cleanup, medication extraction, and API errors. The independent validator checks aggregate reconciliation and distinct qualifying patients. The research SQL is unchanged. Limitations include incomplete RxNorm medication mapping and unit coverage outside the explicit code rules, unavailable reliable source row references, no broad overlapping-query disclosure control, and no recorded demo. Selected tests substitute an exclusive copy for publication because native Windows hard-link publication remains unverified.
+| AI got wrong | What I changed or rejected |
+|---|---|
+| A suggested inspection script would print raw patient rows | Removed that output |
+| UTC timestamps shifted dates in IST | Stored the written date |
+| A DuckDB version that could not be installed | Used a published version |
+| Claim that `getRowObjectsJson()` does not exist | Rejected it |
