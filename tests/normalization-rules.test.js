@@ -4,6 +4,7 @@ import { DuckDBInstance, DuckDBScalarFunction, VARCHAR } from '@duckdb/node-api'
 import {
   VERIFIED_MEDICATION_MAPPINGS,
   extractGenericIngredients,
+  genericIngredientQueryMatch,
   medicationNormalizationProjection,
   observationUnitNormalizationProjection,
 } from '../src/normalization-rules.mjs';
@@ -60,6 +61,24 @@ test('brand labels, product codes, ambiguous text, and formulation slashes are h
   assert.equal(extractGenericIngredients('BrandOnly 10 MG Oral Tablet'), null);
   assert.equal(extractGenericIngredients('Unlistedcillin 10 MG Oral Tablet'), null);
   assert.equal(extractGenericIngredients('  LISINOPRIL   10 mg oral tablet '), 'lisinopril');
+});
+
+test('medication query aliases use exact allowlisted ingredients and preserve combination boundaries', () => {
+  assert.deepEqual(genericIngredientQueryMatch('metformin'), {
+    kind: 'ingredient',
+    names: ['metformin hydrochloride', 'metformin'],
+  });
+  assert.deepEqual(genericIngredientQueryMatch('METFORMIN HYDROCHLORIDE'), {
+    kind: 'ingredient',
+    names: ['metformin hydrochloride', 'metformin'],
+  });
+  assert.deepEqual(genericIngredientQueryMatch('metformin hydrochloride + lisinopril'), {
+    kind: 'combination',
+    names: ['metformin hydrochloride + lisinopril'],
+  });
+  assert.equal(genericIngredientQueryMatch('metformin XR'), null);
+  assert.equal(genericIngredientQueryMatch('metformin + unknown ingredient'), null);
+  assert.equal(genericIngredientQueryMatch('formin'), null);
 });
 
 test('ingestion projection calls the deterministic extractor and reports mapped/unmapped status', async () => {

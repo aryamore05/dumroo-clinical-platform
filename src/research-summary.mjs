@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'node:path';
 import { DuckDBInstance } from '@duckdb/node-api';
 import { RESEARCH_SUMMARY_SQL } from './research-query.mjs';
+import { genericIngredientQueryMatch } from './normalization-rules.mjs';
 
 export const DEFAULT_DATABASE_PATH = path.resolve('data/dumroo-sanitized.duckdb');
 export const MINIMUM_PUBLISHABLE_COUNT = 10;
@@ -233,15 +234,36 @@ export function registerResearchSummaryRoute(app, {
 
   app.get('/api/research/counts/medication', authorizedHandler(async (request, response) => {
     const genericName = request.query.name;
-    if (!validateString(genericName, 100)) {
+    const match = validateString(genericName, 100)
+      ? genericIngredientQueryMatch(genericName)
+      : null;
+    if (!match) {
       response.status(400).json({ error: 'Invalid aggregate query.' });
       return;
     }
-    const count = await queryDistinctPatients(databasePath, `
-      SELECT COUNT(DISTINCT PATIENT) FROM medications
-      WHERE lower(trim(CAST(GENERIC_NAME AS VARCHAR))) = lower(trim($1))
-        AND GENERIC_NAME_STATUS = 'mapped'
-    `, [genericName]);
+    let sql;
+    let parameters;
+    if (match.kind === 'combination') {
+      sql = `
+        SELECT COUNT(DISTINCT PATIENT) FROM medications
+        WHERE lower(trim(CAST(GENERIC_NAME AS VARCHAR))) = $1
+          AND GENERIC_NAME_STATUS = 'mapped'
+      `;
+      parameters = match.names;
+    } else {
+      const placeholders = match.names.map((_name, index) => `$${index + 1}`).join(', ');
+      sql = `
+        SELECT COUNT(DISTINCT PATIENT) FROM medications
+        WHERE GENERIC_NAME_STATUS = 'mapped'
+          AND EXISTS (
+            SELECT 1
+            FROM unnest(string_split(CAST(GENERIC_NAME AS VARCHAR), ' + ')) AS component(ingredient)
+            WHERE lower(trim(component.ingredient)) IN (${placeholders})
+          )
+      `;
+      parameters = match.names;
+    }
+    const count = await queryDistinctPatients(databasePath, sql, parameters);
     response.json({ patientCount: suppressSmallCount(count) });
   }));
   return app;

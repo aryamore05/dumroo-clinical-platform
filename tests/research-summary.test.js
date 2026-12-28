@@ -67,7 +67,7 @@ async function createAggregateDatabase() {
     connection = await instance.connect();
     await runStatement(connection, 'ALTER TABLE medications ADD COLUMN GENERIC_NAME VARCHAR');
     await runStatement(connection, 'ALTER TABLE medications ADD COLUMN GENERIC_NAME_STATUS VARCHAR');
-    await runStatement(connection, "UPDATE medications SET GENERIC_NAME = 'synthetic ingredient', GENERIC_NAME_STATUS = 'mapped'");
+    await runStatement(connection, "UPDATE medications SET GENERIC_NAME = 'atorvastatin', GENERIC_NAME_STATUS = 'mapped'");
     await runStatement(connection, "INSERT INTO medications SELECT PATIENT, START, DESCRIPTION, GENERIC_NAME, GENERIC_NAME_STATUS FROM medications WHERE PATIENT = 'synthetic-test-patient-1'");
     await runStatement(connection, "INSERT INTO conditions VALUES ('synthetic-test-patient-1', 44054006)");
     await runStatement(connection, "INSERT INTO observations VALUES ('synthetic-test-patient-1', '4548-4', '%', DATE '2021-01-01', '6.0')");
@@ -186,7 +186,7 @@ test('aggregate endpoints require bearer authentication and count distinct patie
       const lab = await fetch(`${baseUrl}/api/research/counts/lab?code=4548-4&operator=gt&value=5.7&unit=%25`, {
         headers: { authorization: `Bearer ${testApiToken}` },
       });
-      const medication = await fetch(`${baseUrl}/api/research/counts/medication?name=SYNTHETIC%20INGREDIENT`, {
+      const medication = await fetch(`${baseUrl}/api/research/counts/medication?name=ATORVASTATIN`, {
         headers: { authorization: `Bearer ${testApiToken}` },
       });
       assert.equal(diagnosis.status, 200);
@@ -195,6 +195,94 @@ test('aggregate endpoints require bearer authentication and count distinct patie
       assert.deepEqual(await diagnosis.json(), { patientCount: { count: 12 } });
       assert.deepEqual(await lab.json(), { patientCount: { count: 10 } });
       assert.deepEqual(await medication.json(), { patientCount: { count: 12 } });
+    });
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+async function createMedicationDatabase(patientCount = 12) {
+  const fixture = await createSyntheticDatabase(0, patientCount);
+  const instance = await DuckDBInstance.create(fixture.databasePath);
+  let connection;
+  try {
+    connection = await instance.connect();
+    await runStatement(connection, 'ALTER TABLE medications ADD COLUMN GENERIC_NAME VARCHAR');
+    await runStatement(connection, 'ALTER TABLE medications ADD COLUMN GENERIC_NAME_STATUS VARCHAR');
+    await runStatement(connection, "UPDATE medications SET GENERIC_NAME = 'metformin hydrochloride', GENERIC_NAME_STATUS = 'mapped'");
+    // A second medication row for one patient must not increase patient counts.
+    await runStatement(connection, "INSERT INTO medications SELECT PATIENT, START, DESCRIPTION, GENERIC_NAME, GENERIC_NAME_STATUS FROM medications WHERE PATIENT = 'synthetic-test-patient-1'");
+  } finally {
+    try { connection?.closeSync(); } finally { instance.closeSync(); }
+  }
+  return fixture;
+}
+
+test('medication count matches a short generic ingredient and its canonical salt name', async () => {
+  const fixture = await createMedicationDatabase();
+  try {
+    const app = createAuthenticatedApp({ databasePath: fixture.databasePath });
+    await withServer(app, async (baseUrl) => {
+      const shortName = await fetch(`${baseUrl}/api/research/counts/medication?name=metformin`, {
+        headers: { authorization: `Bearer ${testApiToken}` },
+      });
+      const canonicalName = await fetch(`${baseUrl}/api/research/counts/medication?name=metformin%20hydrochloride`, {
+        headers: { authorization: `Bearer ${testApiToken}` },
+      });
+      assert.equal(shortName.status, 200);
+      assert.equal(canonicalName.status, 200);
+      assert.deepEqual(await shortName.json(), { patientCount: { count: 12 } });
+      assert.deepEqual(await canonicalName.json(), { patientCount: { count: 12 } });
+    });
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test('medication count uses whole mapped components and rejects ambiguous names', async () => {
+  const fixture = await createMedicationDatabase();
+  const instance = await DuckDBInstance.create(fixture.databasePath);
+  let connection;
+  try {
+    connection = await instance.connect();
+    await runStatement(connection, "UPDATE medications SET GENERIC_NAME = 'metformin hydrochloride + lisinopril' WHERE PATIENT = 'synthetic-test-patient-1'");
+    await runStatement(connection, "UPDATE medications SET GENERIC_NAME = 'lisinopril' WHERE PATIENT = 'synthetic-test-patient-2'");
+  } finally {
+    try { connection?.closeSync(); } finally { instance.closeSync(); }
+  }
+  try {
+    await withServer(createAuthenticatedApp({ databasePath: fixture.databasePath }), async (baseUrl) => {
+      const metformin = await fetch(`${baseUrl}/api/research/counts/medication?name=metformin`, {
+        headers: { authorization: `Bearer ${testApiToken}` },
+      });
+      const combo = await fetch(`${baseUrl}/api/research/counts/medication?name=metformin%20hydrochloride%20%2B%20lisinopril`, {
+        headers: { authorization: `Bearer ${testApiToken}` },
+      });
+      const ambiguous = await fetch(`${baseUrl}/api/research/counts/medication?name=metformin%20XR`, {
+        headers: { authorization: `Bearer ${testApiToken}` },
+      });
+      assert.deepEqual(await metformin.json(), { patientCount: { count: 11 } });
+      assert.deepEqual(await combo.json(), { patientCount: { suppressed: true, reason: 'below_minimum_count' } });
+      assert.equal(ambiguous.status, 400);
+      assert.deepEqual(await ambiguous.json(), { error: 'Invalid aggregate query.' });
+    });
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test('medication count still suppresses a small distinct-patient result', async () => {
+  const fixture = await createMedicationDatabase(9);
+  try {
+    await withServer(createAuthenticatedApp({ databasePath: fixture.databasePath }), async (baseUrl) => {
+      const response = await fetch(`${baseUrl}/api/research/counts/medication?name=metformin`, {
+        headers: { authorization: `Bearer ${testApiToken}` },
+      });
+      const body = await response.text();
+      assert.deepEqual(JSON.parse(body), {
+        patientCount: { suppressed: true, reason: 'below_minimum_count' },
+      });
+      assert.equal(body.includes('9'), false);
     });
   } finally {
     await fixture.cleanup();

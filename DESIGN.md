@@ -16,10 +16,12 @@ Node.js, DuckDB and Express. One command (`node src/pipeline.mjs <data-folder>`)
 ## Privacy
 Patient IDs and other identifiers are replaced with keyed HMAC tokens or omitted if unused. Birth date stays in the local database to calculate age. The API needs a token, returns counts only and suppresses counts under 10.
 
+Medication count queries accept exact allowlisted generic names and match whole normalized ingredient components. A salt-form alias is accepted only when its base ingredient is also allowlisted; complete combination-name queries require an exact normalized combination. Arbitrary substring and free-form description matching are rejected.
+
 **Overlapping queries:** two allowed counts can be subtracted to reveal a small group. I would add per-user query budgets and history, refuse queries that differ by fewer than 10 patients, and round counts. This is not built.
 
 ## Bad inputs tested
-Impossible date, unknown patient, HbA1c in the wrong unit, and a count below 10. The test suite has 51 passing tests.
+Impossible date, unknown patient, HbA1c in the wrong unit, and a count below 10. The test suite has 55 passing tests.
 
 ## Extra features
 Rate limiting and access logging for the API, to limit and trace repeated querying.

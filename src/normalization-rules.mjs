@@ -36,6 +36,41 @@ const escapedIngredients = ingredients
     pattern: new RegExp(`(^|[^a-z0-9])${name.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z0-9])`, 'gi'),
   }));
 
+// A short ingredient query may stand for an explicitly allowlisted salt form
+// only when the unsalted name is itself allowlisted. This creates no open
+// ended substring matching and does not collapse unrelated ingredient names.
+const genericSaltQualifiers = ['hydrochloride', 'potassium', 'sodium'];
+
+function ingredientMatchKey(name) {
+  for (const qualifier of genericSaltQualifiers) {
+    const suffix = ` ${qualifier}`;
+    if (!name.endsWith(suffix)) continue;
+    const baseName = name.slice(0, -suffix.length);
+    if (ingredients.includes(baseName)) return baseName;
+  }
+  return name;
+}
+
+export function genericIngredientQueryMatch(value) {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  const phrase = value.replace(/\[[^\]]*\]/g, ' ').replaceAll(/\s+/g, ' ').trim().toLowerCase();
+  if (phrase === '') return null;
+
+  // Queries must be ingredient names, not free-form medication descriptions.
+  // A combination is accepted only when every whole component is allowlisted.
+  const components = phrase.split(/\s+\+\s+|\s+\/\s+/);
+  if (components.some((component) => !ingredients.includes(component))) return null;
+  if (components.length > 1) {
+    return { kind: 'combination', names: [components.join(' + ')] };
+  }
+
+  const key = ingredientMatchKey(components[0]);
+  return {
+    kind: 'ingredient',
+    names: ingredients.filter((ingredient) => ingredientMatchKey(ingredient) === key),
+  };
+}
+
 function explicitIngredients(component) {
   // Brackets are RxNorm brand labels in these descriptions, never ingredients.
   const searchable = component.replace(/\[[^\]]*\]/g, ' ').toLowerCase().replaceAll(/\s+/g, ' ');
