@@ -1,0 +1,304 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 11671 >>
+stream
+0.06 0.16 0.26 rg
+31 772 533 60 re f
+0.72 0.86 0.9 rg
+BT /F2 7.4 Tf 1 0 0 1 47 814 Tm (DUMROO HACKATHON 2026  /  PROBLEM 3 - HEALTHCARE) Tj ET
+1 1 1 rg
+BT /F2 21 Tf 1 0 0 1 47 790 Tm (Mini Clinical Data Platform) Tj ET
+0.86 0.92 0.95 rg
+BT /F1 8.7 Tf 1 0 0 1 48 779 Tm (A reusable, privacy-conscious pipeline for an aggregate research question) Tj ET
+0.93 0.96 0.97 rg
+31 704 533 60 re f
+0.06 0.43 0.44 rg
+31 704 4 60 re f
+0.06 0.43 0.44 rg
+BT /F2 7.6 Tf 1 0 0 1 44 750 Tm (RESEARCH QUESTION) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 8.05 Tf 1 0 0 1 44 733.95 Tm (How many patients were at least 18 on their earliest metformin medication START date, had type 2 diabetes \(SNOMED CT 44054006\),) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 8.05 Tf 1 0 0 1 44 724.45 Tm (and had an HbA1c observation \(LOINC 4548-4\) strictly above 5.7% with units % on a strictly later source calendar day? A) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 8.05 Tf 1 0 0 1 44 714.95 Tm (diagnosis on any date counts. The SQL finds metformin by description text and uses the calendar dates as written.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 31 688 Tm (ARCHITECTURE) Tj ET
+0.985 0.994 0.997 rg
+0.76 0.83 0.87 RG
+31 633 84 43 re B
+0.06 0.16 0.26 rg
+BT /F2 6.7 Tf 1 0 0 1 36 662 Tm (FOUR CSVs) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 36 649.4 Tm (patients / conditions) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 36 641.6999999999999 Tm (/ meds / labs) Tj ET
+0.985 0.994 0.997 rg
+0.76 0.83 0.87 RG
+125 633 105 43 re B
+0.06 0.16 0.26 rg
+BT /F2 6.7 Tf 1 0 0 1 130 662 Tm (INGEST + CLEAN) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 130 649.4 Tm (date, key, blank, duplicate) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 130 641.6999999999999 Tm (rules) Tj ET
+0.985 0.994 0.997 rg
+0.76 0.83 0.87 RG
+240 633 91 43 re B
+0.06 0.16 0.26 rg
+BT /F2 6.7 Tf 1 0 0 1 245 662 Tm (PSEUDONYMIZE) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 245 649.4 Tm (keyed HMAC projection) Tj ET
+0.985 0.994 0.997 rg
+0.76 0.83 0.87 RG
+341 633 96 43 re B
+0.06 0.16 0.26 rg
+BT /F2 6.7 Tf 1 0 0 1 346 662 Tm (SANITIZED DUCKDB) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 346 649.4 Tm (clinical and derived) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 346 641.6999999999999 Tm (fields) Tj ET
+0.985 0.994 0.997 rg
+0.76 0.83 0.87 RG
+447 633 117 43 re B
+0.06 0.16 0.26 rg
+BT /F2 6.7 Tf 1 0 0 1 452 662 Tm (QUERY + VALIDATE) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.6 Tf 1 0 0 1 452 649.4 Tm (shared SQL, independent check) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 10 Tf 1 0 0 1 117 650 Tm (>) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 10 Tf 1 0 0 1 232 650 Tm (>) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 10 Tf 1 0 0 1 333 650 Tm (>) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 10 Tf 1 0 0 1 439 650 Tm (>) Tj ET
+0.95 0.97 0.98 rg
+31 606 260 21 re f
+0.95 0.97 0.98 rg
+299 606 265 21 re f
+0.27 0.36 0.44 rg
+BT /F1 6.4 Tf 1 0 0 1 37 614 Tm (AUDIT: aggregate JSON; reconcile counts before next stage; retain sidecar.) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.4 Tf 1 0 0 1 305 614 Tm (API: bearer-protected summary and diagnosis / lab / ingredient counts.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 31 588 Tm (VERIFIED LATEST FINAL-DEMO RESULT) Tj ET
+0.06 0.16 0.26 rg
+31 547 128 31 re f
+1 1 1 rg
+BT /F2 13.2 Tf 1 0 0 1 39 558 Tm (215) Tj ET
+0.84 0.91 0.94 rg
+BT /F2 6.8 Tf 1 0 0 1 76 559 Tm (ELIGIBLE) Tj ET
+0.06 0.16 0.26 rg
+165 547 128 31 re f
+1 1 1 rg
+BT /F2 13.2 Tf 1 0 0 1 173 558 Tm (66) Tj ET
+0.84 0.91 0.94 rg
+BT /F2 6.8 Tf 1 0 0 1 210 559 Tm (QUALIFYING) Tj ET
+0.06 0.16 0.26 rg
+299 547 128 31 re f
+1 1 1 rg
+BT /F2 13.2 Tf 1 0 0 1 307 558 Tm (66) Tj ET
+0.84 0.91 0.94 rg
+BT /F2 6.8 Tf 1 0 0 1 344 559 Tm (DISTINCT) Tj ET
+0.06 0.16 0.26 rg
+433 547 128 31 re f
+1 1 1 rg
+BT /F2 13.2 Tf 1 0 0 1 441 558 Tm (149) Tj ET
+0.84 0.91 0.94 rg
+BT /F2 6.8 Tf 1 0 0 1 478 559 Tm (NONQUALIFYING) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 7.3 Tf 1 0 0 1 31 535 Tm (Independent validator passed; summary API returned 215 eligible and 66 qualifying.) Tj ET
+0.82 0.87 0.9 RG
+0.6 w 297 164 m 297 516 l S
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 31 516 Tm (DATA QUALITY AND AUDIT) Tj ET
+0.9 0.94 0.96 rg
+31 491 257 18 re f
+0.06 0.16 0.26 rg
+BT /F2 6.8 Tf 1 0 0 1 34 507 Tm (TABLE) Tj ET
+0.06 0.16 0.26 rg
+BT /F2 6.8 Tf 1 0 0 1 99 507 Tm (SOURCE) Tj ET
+0.06 0.16 0.26 rg
+BT /F2 6.8 Tf 1 0 0 1 146 507 Tm (REMOVED) Tj ET
+0.06 0.16 0.26 rg
+BT /F2 6.8 Tf 1 0 0 1 197 507 Tm (REJECTED) Tj ET
+0.06 0.16 0.26 rg
+BT /F2 6.8 Tf 1 0 0 1 236 507 Tm (ACCEPTED) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 34 475 Tm (Patients) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 121 475 Tm (3,539) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 187.2 475 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 226.2 475 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 266 475 Tm (3,539) Tj ET
+0.97 0.98 0.985 rg
+31 457 257 15 re f
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 34 460 Tm (Conditions) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 117.2 460 Tm (35,874) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 187.2 460 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 226.2 460 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 262.2 460 Tm (35,874) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 34 445 Tm (Medications) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 113.4 445 Tm (371,210) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 187.2 445 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 226.2 445 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 258.4 445 Tm (371,210) Tj ET
+0.97 0.98 0.985 rg
+31 427 257 15 re f
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 34 430 Tm (Observations) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 105.80000000000001 430 Tm (1,480,409) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 172 430 Tm (1,249) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 226.2 430 Tm (0) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.2 Tf 1 0 0 1 250.8 430 Tm (1,479,160) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 7.65 Tf 1 0 0 1 31 401.35 Tm (Exact duplicates compare all original parsed columns before) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 7.65 Tf 1 0 0 1 31 391.85 Tm (normalization; similar rows remain. Each table reconciles: source =) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 7.65 Tf 1 0 0 1 31 382.35 Tm (removed + rejected + accepted. This final run had zero row) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 7.65 Tf 1 0 0 1 31 372.85 Tm (rejections.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 31 362 Tm (NORMALIZATION COUNTS) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 344.35 Tm (Medication descriptions: 319,351 rows mapped; 51,859 unmapped.) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 334.85 Tm (Observation units: 144,325 canonical; 12,773 converted; 14,640) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 325.35 Tm (incompatible; 1,255,591 unmapped; 51,831 missing; zero conversion) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 315.85 Tm (failures. Optional missing-field counts are separate and may) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 306.35 Tm (overlap.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 31 284 Tm (SYNTHETIC BAD-INPUT TESTS) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 266.35 Tm (55/55 tests passed. Tests cover invalid dates in all seven) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 256.85 Tm (configured columns, allowed blanks, missing keys, unknown references) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 247.35000000000002 Tm (in each child table, wrong-unit HbA1c exclusion, exact-duplicate) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 237.85000000000002 Tm (removal, required-column failure, and suppression below 10. These) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 228.35000000000002 Tm (are synthetic cases; the final data audit reports zero rejected) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.65 Tf 1 0 0 1 31 218.85000000000002 Tm (rows.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 305 516 Tm (PRIVACY AND API) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 498.15 Tm (Patient and child keys use stable keyed HMAC; retained direct) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 488.65 Tm (identifiers use domain-separated keyed HMAC surrogates; unnecessary) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 479.15 Tm (fields are omitted. No key or mapping is output. All research) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 469.65 Tm (routes require bearer auth and read the sanitized DB read-only;) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 460.15 Tm (/health is public. Routes return aggregate counts and suppress) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 450.65 Tm (every result below 10. The in-memory default limit is 30 requests) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 441.15 Tm (per remote socket peer per 60 seconds. Access logs contain fixed) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 431.65 Tm (event, outcome and timestamp only, with no token, client address or) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 422.15 Tm (query details. The test uses an injected smaller limit/window and) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 412.65 Tm (checks behavior and event fields.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 305 398 Tm (LIMITATIONS) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 380.15 Tm (Medication mapping is a conservative description allowlist, not a) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 370.65 Tm (complete RxNorm crosswalk. Lab conversion covers only explicit) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 361.15 Tm (code/unit pairs; the lab-count API filters original VALUE and) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 351.65 Tm (UNITS, not canonical fields. Unsupported cases stay unmapped. The) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 342.15 Tm (repository default DB is older; configure DUMROO_SANITIZED_DB to a) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 332.65 Tm (current output. Reliable source row numbers are unavailable.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 305 318 Tm (DISCLOSURE RISK) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 300.15 Tm (Overlapping queries can reveal small groups by subtraction.) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 290.65 Tm (Query-history checks and stronger access governance are proposed,) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 281.15 Tm (not implemented. The project owner confirms a short demo video) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.85 Tf 1 0 0 1 305 271.65 Tm (accompanies the submission.) Tj ET
+0.06 0.43 0.44 rg
+BT /F2 9.4 Tf 1 0 0 1 305 246 Tm (AI-USE RECORD) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.6 Tf 1 0 0 1 305 228.4 Tm (Claude reviewed this proposal and flagged the demo status, missing AI) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.6 Tf 1 0 0 1 305 219.3 Tm (detail and lab API unit caveat. ChatGPT assisted with project) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.6 Tf 1 0 0 1 305 210.20000000000002 Tm (guidance and proposal review; individual prompts were not separately) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.6 Tf 1 0 0 1 305 201.10000000000002 Tm (recorded. Codex helped plan, implement, test and review the project;) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.6 Tf 1 0 0 1 305 192 Tm (unsafe raw-row and timezone-shift suggestions and DuckDB API/version) Tj ET
+0.08 0.15 0.23 rg
+BT /F1 7.6 Tf 1 0 0 1 305 182.9 Tm (mistakes were corrected or rejected.) Tj ET
+0.93 0.96 0.97 rg
+31 128 533 34 re f
+0.06 0.43 0.44 rg
+BT /F2 6.8 Tf 1 0 0 1 41 147 Tm (REPRODUCIBLE RUN) Tj ET
+0.06 0.16 0.26 rg
+BT /F2 7.7 Tf 1 0 0 1 130 147 Tm (node src/pipeline.mjs <input-data-folder>) Tj ET
+0.27 0.36 0.44 rg
+BT /F1 6.8 Tf 1 0 0 1 41 135 Tm (Same four-CSV layout. A local pseudonymization key is required; no credentials or patient rows are included.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+12173
+%%EOF

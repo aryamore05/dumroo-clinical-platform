@@ -18,7 +18,7 @@ Patient IDs and other identifiers are replaced with keyed HMAC tokens or omitted
 
 Medication count queries accept exact allowlisted generic names and match whole normalized ingredient components. A salt-form alias is accepted only when its base ingredient is also allowlisted; complete combination-name queries require an exact normalized combination. Arbitrary substring and free-form description matching are rejected.
 
-**Overlapping queries:** two allowed counts can be subtracted to reveal a small group. I would add per-user query budgets and history, refuse queries that differ by fewer than 10 patients, and round counts. This is not built.
+Lab aggregate queries use original `VALUE` and `UNITS`; they do not apply the ingestion's derived canonical value/unit fields. **Overlapping queries:** two allowed counts can be subtracted to reveal a small group. I would add per-user query budgets and history, refuse queries that differ by fewer than 10 patients, and round counts. This is not built.
 
 ## Bad inputs tested
 Impossible date, unknown patient, HbA1c in the wrong unit, and a count below 10. The test suite has 55 passing tests.
@@ -30,7 +30,7 @@ Rate limiting and access logging for the API, to limit and trace repeated queryi
 - Drug-name and lab-unit coverage is incomplete. No full RxNorm or unit catalogue was used.
 - Lab counts filter on original units and values, not converted ones.
 - The audit has counts, not source row numbers.
-- No date shifting (bonus) or web interface, to focus on correctness.
+- No date shifting (bonus) or web interface, to focus on correctness. The project owner reports that a short demo video accompanies the submission; the video is not stored in this repository.
 
 ## AI log
 Used Claude, ChatGPT and Codex for planning, code, tests and review.
